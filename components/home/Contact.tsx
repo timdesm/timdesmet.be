@@ -7,10 +7,27 @@ import { useForm as useHookForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactSchema, ContactForm } from "@/lib/schemas/contact";
 import React from "react";
-import { useForm } from "@formspree/react";
+import { useSubmit } from "@formspree/react";
 import { toast, ToastContainer } from "react-toastify";
+import Script from "next/script";
 import "react-toastify/dist/ReactToastify.css";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      execute: (siteKey: string, options: { action: string }) => Promise<string>;
+      ready: (callback: () => void) => void;
+    };
+  }
+}
+
 export default function Contact() {
+  const formId = process.env.NEXT_PUBLIC_FORMSPREE_FORM_ID || "meoljlry";
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
+  const [recaptchaReady, setRecaptchaReady] = React.useState(false);
+  const [formspreeSubmitting, setFormspreeSubmitting] = React.useState(false);
+  const honeypotRef = React.useRef<HTMLInputElement>(null);
+
   const {
     register,
     handleSubmit,
@@ -18,27 +35,75 @@ export default function Contact() {
     formState: { errors, isSubmitting },
   } = useHookForm<ContactForm>({ resolver: zodResolver(contactSchema) });
 
-  // Formspree submit hook (we only use it to submit; validation stays with RHF+Zod)
-  const [fsState, fsSubmit] = useForm<ContactForm>("meoljlry");
+  const getRecaptchaToken = React.useCallback(async () => {
+    if (!recaptchaSiteKey) return undefined;
+    if (!window.grecaptcha?.ready || !window.grecaptcha.execute) return undefined;
+
+    return new Promise<string>((resolve, reject) => {
+      window.grecaptcha?.ready(() => {
+        window.grecaptcha
+          ?.execute(recaptchaSiteKey, { action: "submit" })
+          .then(resolve)
+          .catch(reject);
+      });
+    });
+  }, [recaptchaSiteKey]);
+
+  const submitToFormspree = useSubmit<ContactForm>(formId);
 
   // helper to safely index validation errors for keys like "E-mail"
   type ErrorsMap = { [k: string]: { message?: string } | undefined };
   const errs = errors as unknown as ErrorsMap;
 
   const onSubmit = async (data: ContactForm) => {
+    if (!recaptchaSiteKey) {
+      toast.error("Spam protection is not configured yet.");
+      return;
+    }
+
+    if (!recaptchaReady || !window.grecaptcha) {
+      toast.error("Spam protection is still loading. Please retry in a moment.");
+      return;
+    }
+
     try {
-      // submit validated data to Formspree (replace form key above with your real id)
-      await fsSubmit(data);
+      const formData = new FormData();
+      formData.set("Name", data.Name);
+      formData.set("Company", data.Company || "");
+      formData.set("E-mail", data["E-mail"]);
+      formData.set("Phone", data.Phone || "");
+      formData.set("Message", data.Message);
+      formData.set("_subject", "New portfolio contact request");
+      formData.set("_gotcha", honeypotRef.current?.value || "");
+
+      const recaptchaToken = await getRecaptchaToken();
+      if (!recaptchaToken) {
+        toast.error("Could not verify reCAPTCHA. Please try again.");
+        return;
+      }
+      formData.set("g-recaptcha-response", recaptchaToken);
+
+      setFormspreeSubmitting(true);
+      const submission = await submitToFormspree(formData);
+      if (submission.kind === "error") {
+        toast.error("Submission failed. Please retry in a moment.");
+        return;
+      }
+
       reset();
       toast.success("Message sent — thanks!");
     } catch {
-      // ignore for now
       toast.error("Submission failed — please try again later.");
+    } finally {
+      setFormspreeSubmitting(false);
     }
   };
 
   return (
     <section id="contact" className="inner contact inner-grid-bottom no-padding-bottom">
+      {recaptchaSiteKey ? (
+        <Script src={`https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`} strategy="afterInteractive" onLoad={() => setRecaptchaReady(true)} />
+      ) : null}
       <div className="inner__wrapper">
         <div className="container-fluid p-0">
           <div className="row g-0">
@@ -70,9 +135,11 @@ export default function Contact() {
                       <span className="reply__text">Thanks for your message. I&apos;ll get back as soon as possible.</span>
                     </div>
                     <form className="form contact-form" id="contact-form" onSubmit={handleSubmit(onSubmit)}>
-                      <input type="hidden" name="project_name" defaultValue="Blayden Template" />
-                      <input type="hidden" name="admin_email" defaultValue="support@mixdesign.club" />
-                      <input type="hidden" name="form_subject" defaultValue="Contact Form Message" />
+                      <input type="hidden" name="_subject" value="New portfolio contact request" />
+                      <label htmlFor="contact-company-website" className="sr-only" style={{ display: "none" }}>
+                        Leave this field empty
+                      </label>
+                      <input id="contact-company-website" type="text" name="_gotcha" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" ref={honeypotRef} />
                       <div className="container-fluid p-0">
                         <div className="row gx-0">
                           <div className="col-12 col-md-6 form__item animate-in-up">
@@ -96,14 +163,14 @@ export default function Contact() {
                             {errors.Message && <p className="form-error">{String(errors.Message.message)}</p>}
                           </div>
                           <div className="col-12 form__item animate-in-up">
-                            <HoverCursorEffect as="button" className="btn btn-default hover-default" type="submit" disabled={isSubmitting || fsState.submitting}>
+                            <HoverCursorEffect as="button" className="btn btn-default hover-default" type="submit" disabled={isSubmitting || formspreeSubmitting}>
                               <span className="btn-caption">Submit request</span>
                             </HoverCursorEffect>
                           </div>
                         </div>
                       </div>
                     </form>
-                    <ToastContainer position="bottom-right" />
+                    <ToastContainer position="top-right" />
                   </div>
                 </div>
                 <div className="content__block grid-block">

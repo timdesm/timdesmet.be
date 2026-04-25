@@ -46,6 +46,25 @@ Then open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## ✉️ Contact Form Setup (Formspree + reCAPTCHA v3)
+
+The contact form submits to **Formspree** (free tier), includes a hidden **honeypot** (`_gotcha`), and adds a **reCAPTCHA v3** token (`g-recaptcha-response`) on submit.
+
+1. Create a free form on [Formspree](https://formspree.io/) and copy your form ID.
+2. In Formspree form settings, add your notification email address (you will receive submission alerts by email).
+3. In Formspree form settings, enable spam protection with your own reCAPTCHA secret key.
+4. Create reCAPTCHA v3 keys in the [Google reCAPTCHA admin console](https://www.google.com/recaptcha/admin/create) for your domain.
+5. Add these values to your local `.env.local`:
+
+```bash
+NEXT_PUBLIC_FORMSPREE_FORM_ID=your_form_id
+NEXT_PUBLIC_RECAPTCHA_SITE_KEY=your_recaptcha_v3_site_key
+```
+
+You can use `.env.example` as the template.
+
+---
+
 ## 🧱 Project Structure
 
 ```

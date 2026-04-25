@@ -7708,3 +7708,6 @@ body.tron-overlay-open .custom-cursor.custom-cursor--cta::after {
     gap: 0.6rem;
   }
 }
+.grecaptcha-badge {
+  visibility: hidden;
+}
