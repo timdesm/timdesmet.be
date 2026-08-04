@@ -1,15 +1,15 @@
 <div align="center">
   <img src="https://timdesmet.be/img/favicon/web-app-manifest-192x192.png" alt="Tim De Smet" width="120"/>
   <h1>timdesmet.be</h1>
-  <p><strong>Personal Portfolio — built with Next.js & GSAP</strong></p>
+  <p><strong>Personal website for a technical product and innovation lead</strong></p>
 </div>
 
 ---
 
 ## 🚀 Overview
 
-This is the source code for **[timdesmet.be](https://timdesmet.be)** — a minimalist, single-page portfolio website built with **Next.js**, **TypeScript**, and **GSAP animations**.  
-It showcases my work as a **developer, designer, and entrepreneur**, combining smooth motion design with a performant static build.
+This is the source code for **[timdesmet.be](https://timdesmet.be)** — a single-page website built with **Next.js**, **TypeScript**, and **GSAP animations**.  
+It presents Tim De Smet as a **Technical Product & Innovation Lead** who combines product thinking, software engineering, infrastructure knowledge and delivery ownership to move complex initiatives from idea to production.
 
 ---
 
@@ -102,7 +102,7 @@ npm run start
 ## 👤 Author
 
 **Tim De Smet**  
-Software Engineer & Founder of [Wizzou](https://wizzou.com)  
+Technical Product & Innovation Lead  
 📍 Antwerp, Belgium
 
 ---

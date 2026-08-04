@@ -22,6 +22,7 @@ export default function InitScroll({
     let revealTriggers: ScrollTrigger[] = [];
     let revealTriggersHero: ScrollTrigger[] = [];
     let promoTriggers: ScrollTrigger[] = [];
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const killAll = () => {
       revealTriggers.forEach((t) => t.kill());
@@ -31,6 +32,16 @@ export default function InitScroll({
       promoTriggers.forEach((t) => t.kill());
       promoTriggers = [];
     };
+
+    if (prefersReducedMotion) {
+      gsap.set(
+        [...gsap.utils.toArray<HTMLElement>(revealSelector), ...gsap.utils.toArray<HTMLElement>(revealSelectorHero), ...gsap.utils.toArray<HTMLElement>(promoSelector), ...gsap.utils.toArray<HTMLElement>(".fade-in")],
+        { opacity: 1, y: 0 }
+      );
+      return () => {
+        killAll();
+      };
+    }
 
     const initReveals = () => {
       // rebuild: kill previous before creating new ones
@@ -65,15 +76,11 @@ export default function InitScroll({
       });
     };
     const initRevealsHero = () => {
-      // rebuild: kill previous before creating new ones
-      revealTriggersHero.forEach((t) => t.kill());
-      revealTriggersHero = [];
-
       gsap.utils.toArray<HTMLElement>(revealSelectorHero).forEach((el) => {
         const delay = parseFloat(el.dataset.delay || "0");
         const duration = parseFloat(el.dataset.duration || "0.5");
 
-        const tween = gsap.fromTo(
+        gsap.fromTo(
           el,
           { opacity: 0, y: 50, ease: "sine" },
           {
@@ -83,19 +90,9 @@ export default function InitScroll({
             overwrite: "auto",
             immediateRender: false,
             duration: duration,
-            scrollTrigger: {
-              trigger: el,
-              once: true,
-              // fire when element enters viewport; adjust for sticky header if needed
-              start: `top+=${headerOffset} 100%`,
-              toggleActions: "play none none reverse",
-              invalidateOnRefresh: true,
-              // markers: true,
-            },
+            ease: "sine.out",
           }
         );
-
-        if (tween.scrollTrigger) revealTriggersHero.push(tween.scrollTrigger);
       });
     };
 

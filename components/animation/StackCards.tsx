@@ -19,9 +19,22 @@ type StackCardsProps = {
   children: React.ReactNode;
   stackName?: string; // default: "services-stack"
   initialDelay?: number; // default: 500ms
+  disabledBelow?: number;
+  startOffset?: number;
 };
 
-export default function StackCards({ className, offset, pin = true, scrub = true, durationMul = 0.5, children, stackName = "services-stack", initialDelay = 200 }: StackCardsProps) {
+export default function StackCards({
+  className,
+  offset,
+  pin = true,
+  scrub = true,
+  durationMul = 0.5,
+  children,
+  stackName = "services-stack",
+  initialDelay = 200,
+  disabledBelow,
+  startOffset = 0,
+}: StackCardsProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const offsetRef = useRef<HTMLDivElement | null>(null);
   const [renderStack, setRenderStack] = useState(false); // render control
@@ -55,6 +68,11 @@ export default function StackCards({ className, offset, pin = true, scrub = true
       // clear previous transforms/styles before measuring
       gsap.set(items, { clearProps: "transform" });
 
+      if (disabledBelow && window.innerWidth < disabledBelow) {
+        gsap.set(items, { clearProps: "transform,willChange" });
+        return;
+      }
+
       // measure AFTER clearing transforms
       const first = items[0];
       const cardHeight = first.getBoundingClientRect().height || first.offsetHeight;
@@ -72,7 +90,7 @@ export default function StackCards({ className, offset, pin = true, scrub = true
 
       st = ScrollTrigger.create({
         trigger: wrapper,
-        start: "top top",
+        start: `top top+=${startOffset}`,
         pin,
         pinSpacing: true,
         anticipatePin: 1,
@@ -104,7 +122,7 @@ export default function StackCards({ className, offset, pin = true, scrub = true
       tl?.kill();
       ctx.revert();
     };
-  }, [pin, scrub, durationMul, children, renderStack]);
+  }, [pin, scrub, durationMul, children, renderStack, disabledBelow, startOffset]);
 
   // Ensure we refresh once after images/fonts load (critical for reload-at-section)
   useEffect(() => {
@@ -139,12 +157,12 @@ export default function StackCards({ className, offset, pin = true, scrub = true
 
   return (
     <div ref={wrapperRef} className={className}>
-      {/* Offset block rendered BEFORE the cards (now actually using the prop) */}
-      <div className="stack-offset" ref={offsetRef}>
-        {offset}
-      </div>
+      {offset ? (
+        <div className="stack-offset" ref={offsetRef}>
+          {offset}
+        </div>
+      ) : null}
 
-      {/* Cards */}
       <div className={stackName}>{wrappedChildren}</div>
     </div>
   );

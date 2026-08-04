@@ -5,42 +5,40 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Prism from "prismjs";
 import "prismjs/components/prism-markup-templating";
-import "prismjs/components/prism-php";
+import "prismjs/components/prism-typescript";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CODE_SAMPLE = `<?php
-/**
- * The class that runs on curiosity, code, and a questionable amount of garlic.
- */
-class TimDeSmet
-{
-  private string $name = 'Tim De Smet';
-  private array $roles = ['Software Engineer', 'Entrepreneur', 'Digital Alchemist'];
-  private array $loves = ['Laravel', 'Marketing', 'Automation', 'Italian food', 'Motorcycles'];
-  private array $hates = ['Bad UX', 'Unoptimized loops', 'Feta cheese'];
+const CODE_SAMPLE = `type Challenge = {
+  businessGoal: string;
+  constraints: string[];
+  stakeholders: string[];
+};
 
-  public function philosophy(): string
-  {
-    return "Ship fast. Iterate faster. Refactor... eventually.";
+class TechnicalProductLead {
+  constructor(
+    readonly name = "Tim De Smet",
+    readonly role = "Technical Product & Innovation Lead",
+  ) {}
+
+  lead(challenge: Challenge) {
+    return {
+      discovery: this.identifyRealProblem(challenge),
+      scope: this.definePragmaticPlan(challenge),
+      delivery: "Move the initiative into production",
+    };
   }
 
-  public function weekendMood(): string
-  {
-    $options = [
-      "Riding on two wheels 🏍️",
-      "Debugging marketing funnels 🍷",
-      "Building something nobody asked for ⚙️",
-      "Designing in Figma pretending it's code 🎨"
-    ];
-    return $options[array_rand($options)];
+  private identifyRealProblem(challenge: Challenge) {
+    return \`Start from \${challenge.businessGoal}, not from assumptions.\`;
   }
 
-  public function currentStatus(): string
-  {
-    return "👋 Hi, I’m {$this->name}, founder of Wizzou — the studio behind Ominity and Onetagger!";
+  private definePragmaticPlan(challenge: Challenge) {
+    return challenge.constraints.length > 0
+      ? "Plan around constraints, ownership and delivery reality."
+      : "Turn ambiguity into a clear execution path.";
   }
-};`;
+}`;
 
 const AnimatedCode = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,14 +60,15 @@ const AnimatedCode = () => {
     const editor = editorRef.current;
 
     if (!container || !inner || !codeElement || !editor) return;
-    const language = Prism.languages.php;
+    const language = Prism.languages.typescript;
     if (!language) return;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const preElement = codeElement.parentElement as HTMLElement | null;
 
     const buildSegments = () => {
       const container = document.createElement("div");
-      container.innerHTML = Prism.highlight(CODE_SAMPLE, language, "php");
+      container.innerHTML = Prism.highlight(CODE_SAMPLE, language, "typescript");
       const nextSegments: Array<{ text: string; className: string }> = [];
 
       const walk = (node: ChildNode, className: string) => {
@@ -137,13 +136,13 @@ const AnimatedCode = () => {
     };
 
     const renderFullHighlight = (value: string) => {
-      codeElement.innerHTML = Prism.highlight(value, language, "php");
+      codeElement.innerHTML = Prism.highlight(value, language, "typescript");
     };
 
     const measureHeight = () => {
       const measure = document.createElement("pre");
-      measure.className = "animated-code__pre animated-code__pre--measure language-php";
-      measure.innerHTML = Prism.highlight(CODE_SAMPLE, language, "php");
+      measure.className = "animated-code__pre animated-code__pre--measure language-typescript";
+      measure.innerHTML = Prism.highlight(CODE_SAMPLE, language, "typescript");
       inner.appendChild(measure);
       const height = Math.ceil(measure.getBoundingClientRect().height);
       container.style.setProperty("--animated-code-height", `${height}px`);
@@ -165,11 +164,18 @@ const AnimatedCode = () => {
 
     buildSegments();
     measureHeight();
-    renderFromSegments(0);
-    renderLineNumbers("");
-    editor.value = "";
+    renderFromSegments(prefersReducedMotion ? CODE_SAMPLE.length : 0);
+    renderLineNumbers(prefersReducedMotion ? CODE_SAMPLE : "");
+    editor.value = prefersReducedMotion ? CODE_SAMPLE : "";
     editor.readOnly = true;
     editor.setAttribute("spellcheck", "false");
+
+    if (prefersReducedMotion) {
+      container.dataset.state = "done";
+      renderFullHighlight(CODE_SAMPLE);
+      renderLineNumbers(CODE_SAMPLE);
+      return;
+    }
 
     const typingState = { index: 0 };
 
@@ -277,8 +283,8 @@ const AnimatedCode = () => {
   return (
     <div ref={containerRef} className="animated-code" data-state="idle">
       <div ref={innerRef} className="animated-code__inner">
-        <pre className="animated-code__pre language-php">
-          <code ref={codeRef} className="animated-code__code language-php" />
+        <pre className="animated-code__pre language-typescript" tabIndex={0}>
+          <code ref={codeRef} className="animated-code__code language-typescript" />
         </pre>
         <div className="animated-code__gutter" aria-hidden="true">
           <ol ref={gutterRef} className="animated-code__line-numbers" />

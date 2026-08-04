@@ -4142,7 +4142,8 @@ form textarea:required:valid {
 }
 .logo__link svg {
   width: auto;
-  height: 4rem;
+  height: 1.5rem;
+  margin-left: 0.5rem;
 }
 .logo__link span {
   display: -webkit-inline-box;
@@ -4154,7 +4155,7 @@ form textarea:required:valid {
 }
 @media only screen and (min-width: 1400px) {
   .logo__link svg {
-    height: 5rem;
+    height: 2rem;
   }
   .logo__link span {
     padding-left: 1.6rem;
@@ -7086,7 +7087,7 @@ body.custom-cursor-active * {
   background: transparent;
   transition: opacity 0.15s ease, width 0.15s ease, height 0.15s ease, background-color 0.15s ease,
     border-color 0.15s ease;
-  z-index: 9999999999999;
+  z-index: 2147483647;
   mix-blend-mode: difference;
 }
 
@@ -7124,7 +7125,7 @@ body.custom-cursor-active * {
   transform: translate(-50%, -50%);
   animation: custom-cursor-particle var(--particle-duration, 0.55s) ease-out var(--particle-delay, 0s) forwards;
   mix-blend-mode: difference;
-  z-index: 99999999;
+  z-index: 2147483647;
 }
 
 @keyframes custom-cursor-particle {

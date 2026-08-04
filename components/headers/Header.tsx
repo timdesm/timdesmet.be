@@ -1,14 +1,10 @@
 "use client";
-const defaultMenuItems = [
-  { href: "#home", caption: "Home", icon: "ph ph-house-simple" },
-  { href: "#portfolio", caption: "Portfolio", icon: "ph ph-squares-four" },
-  { href: "#about", caption: "About Me", icon: "ph ph-user" },
-  { href: "#services", caption: "Services", icon: "ph ph-sticker" },
-  { href: "#contact", caption: "Contact", icon: "ph ph-envelope" },
-];
+import { mainNavigation } from "@/data/homepage";
 
 import { useEffect, useState } from "react";
 import { sendGTMEvent } from '@next/third-parties/google'
+
+const defaultMenuItems = mainNavigation;
 
 declare global {
   interface Window {
@@ -79,19 +75,19 @@ export default function Header({
                 </a>
               </li>
             ))}
-            <li className="menu__item menu__item--mobile-only">
-                <button
-                type="button"
-                onClick={() => {
-                  sendGTMEvent({ event: 'button_click', value: 'tron_arcade' });
-                  window.showTronOverlay?.();
-                }}
-                className="menu__link btn menu__link--icon"
-                aria-label="Launch lightcycle"
-                >
-                <i className="ph ph-motorcycle" aria-hidden="true" />
-                </button>
-            </li>
+            {/*<li className="menu__item menu__item--mobile-only">*/}
+            {/*    <button*/}
+            {/*    type="button"*/}
+            {/*    onClick={() => {*/}
+            {/*      sendGTMEvent({ event: 'button_click', value: 'tron_arcade' });*/}
+            {/*      window.showTronOverlay?.();*/}
+            {/*    }}*/}
+            {/*    className="menu__link btn menu__link--icon"*/}
+            {/*    aria-label="Launch lightcycle"*/}
+            {/*    >*/}
+            {/*    <i className="ph ph-motorcycle" aria-hidden="true" />*/}
+            {/*    </button>*/}
+            {/*</li>*/}
           </ul>
         </nav>
       </div>
