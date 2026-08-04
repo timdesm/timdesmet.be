@@ -36,10 +36,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/img/works/onetagger.jpg",
+        url: "/img/timdesmet.jpg",
         width: 1400,
         height: 1050,
-        alt: "Tim De Smet selected work preview",
+        alt: "Tim De Smet",
       },
     ],
   },
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteMeta.title,
     description: siteMeta.description,
-    images: ["/img/works/onetagger.jpg"],
+    images: ["/img/timdesmet.jpg"],
   },
   icons: {
     icon: [
