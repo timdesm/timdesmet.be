@@ -4,7 +4,7 @@ export const siteMeta = {
     "Tim De Smet helps companies turn complex business and technical challenges into working digital products, platforms and operations through product leadership, software engineering and infrastructure expertise.",
   url: "https://timdesmet.be",
   email: "hello@timdesmet.be",
-  phone: "+32 3 369 51",
+  phone: "+32 3 369 33 51",
   location: "Antwerp, Belgium",
   availability: "Available for selected freelance and fractional assignments.",
 } as const;
