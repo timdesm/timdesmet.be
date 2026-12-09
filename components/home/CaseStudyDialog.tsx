@@ -1,7 +1,7 @@
 "use client";
 
 import type { CaseStudy } from "@/data/homepage";
-import Image from "next/image";
+import CaseMediaSlider from "@/components/home/CaseMediaSlider";
 import React from "react";
 import { createPortal } from "react-dom";
 
@@ -12,6 +12,9 @@ type CaseStudyDialogProps = {
   onNavigate: (direction: -1 | 1) => void;
 };
 
+// Must match the closing animation duration in styles.css (.positioning-case-dialog.is-closing).
+const CLOSE_ANIMATION_MS = 280;
+
 export default function CaseStudyDialog({
   studies,
   activeIndex,
@@ -19,19 +22,55 @@ export default function CaseStudyDialog({
   onNavigate,
 }: CaseStudyDialogProps) {
   const [mounted, setMounted] = React.useState(false);
+  // Index that is actually rendered: lags behind activeIndex on close so the exit animation can play.
+  const [renderedIndex, setRenderedIndex] = React.useState<number | null>(activeIndex);
+  const [isClosing, setIsClosing] = React.useState(false);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
 
-  const study = activeIndex === null ? null : studies[activeIndex];
+  const study = renderedIndex === null ? null : studies[renderedIndex];
+  const isRendered = study !== null;
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
   React.useEffect(() => {
-    if (!study) return;
+    if (activeIndex !== null) {
+      setRenderedIndex(activeIndex);
+      setIsClosing(false);
+      return;
+    }
+
+    setIsClosing(true);
+    const timer = window.setTimeout(() => {
+      setRenderedIndex(null);
+      setIsClosing(false);
+    }, CLOSE_ANIMATION_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeIndex]);
+
+  React.useEffect(() => {
+    if (!isRendered) return;
 
     const body = document.body;
     const previousOverflow = body.style.overflow;
+
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    body.style.overflow = "hidden";
+    body.classList.add("positioning-case-dialog-open");
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      body.style.overflow = previousOverflow;
+      body.classList.remove("positioning-case-dialog-open");
+      returnFocusRef.current?.focus({ preventScroll: true });
+    };
+  }, [isRendered]);
+
+  React.useEffect(() => {
+    if (!isRendered || isClosing) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -47,25 +86,18 @@ export default function CaseStudyDialog({
       }
     };
 
-    body.style.overflow = "hidden";
-    body.classList.add("positioning-case-dialog-open");
     document.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
 
-    return () => {
-      body.style.overflow = previousOverflow;
-      body.classList.remove("positioning-case-dialog-open");
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [study, studies.length, onClose, onNavigate]);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isRendered, isClosing, studies.length, onClose, onNavigate]);
 
-  if (!mounted || !study || activeIndex === null) {
+  if (!mounted || !study || renderedIndex === null) {
     return null;
   }
 
   return createPortal(
     <div
-      className="positioning-case-dialog"
+      className={`positioning-case-dialog${isClosing ? " is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-dialog-title"
@@ -76,7 +108,7 @@ export default function CaseStudyDialog({
           <div className="positioning-case-dialog__topbar">
             <div className="positioning-case-dialog__status">
               <p className="positioning-case-dialog__count">
-                {String(activeIndex + 1).padStart(2, "0")} / {String(studies.length).padStart(2, "0")}
+                {String(renderedIndex + 1).padStart(2, "0")} / {String(studies.length).padStart(2, "0")}
               </p>
             </div>
 
@@ -99,20 +131,28 @@ export default function CaseStudyDialog({
                 </h3>
                 <p className="positioning-case-dialog__headline">{study.headline}</p>
 
-                {study.image ? (
-                    <div className="positioning-case-dialog__media">
-                      <Image
-                          src={study.image.src}
-                          alt={study.image.alt}
-                          width={study.image.width}
-                          height={study.image.height}
-                          className="positioning-case-dialog__image"
-                      />
-                    </div>
+                {study.images && study.images.length > 0 ? (
+                  <CaseMediaSlider
+                    key={study.title}
+                    images={study.images}
+                    variant="dialog"
+                    sizes="(max-width: 1199px) 100vw, 60vw"
+                  />
                 ) : null}
               </div>
 
               <div className="positioning-case-dialog__hero-side">
+                {study.technologies && study.technologies.length > 0 ? (
+                  <div className="positioning-case-dialog__tech">
+                    <p className="tagline-chapter">Technologies</p>
+                    <ul className="positioning-tech-list positioning-tech-list--dialog">
+                      {study.technologies.map((technology) => (
+                        <li key={technology}>{technology}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
                 <p className="tagline-chapter">Capabilities involved</p>
                 <ul className="positioning-case-dialog__capabilities">
                   {study.capabilities.map((capability) => (

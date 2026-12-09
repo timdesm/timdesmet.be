@@ -173,6 +173,13 @@ export const differentiators: Differentiator[] = [
   },
 ];
 
+export type CaseVisual = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export type CaseStudy = {
   title: string;
   shortTitle: string;
@@ -183,12 +190,8 @@ export type CaseStudy = {
   approach: string;
   outcome: string;
   capabilities: string[];
-  image?: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-  };
+  technologies?: string[];
+  images?: CaseVisual[];
   featured: boolean;
   confidentialityNote?: string;
   externalLink?: string;
@@ -200,48 +203,78 @@ export const caseStudies: CaseStudy[] = [
     shortTitle: "Ominity",
     category: "Product Platform",
 
-    headline: "Engineering a modular enterprise platform from the ground up",
+    headline: "Engineering a modular business platform from the ground up",
 
     challenge:
-        "Traditional bespoke software often duplicates the same foundations while becoming increasingly difficult to maintain and evolve. The goal was to create a reusable platform capable of supporting commerce, content, automation and business operations without sacrificing flexibility.",
+        "Bespoke business software keeps rebuilding the same foundations and becomes harder to maintain with every project. The goal was one headless platform that could run content, commerce, customer relations, documents and business automation for very different companies, without giving up flexibility or turning every client into a fork.",
 
     responsibility:
         "Product strategy, platform architecture, software engineering, infrastructure and long-term product ownership.",
 
     approach:
-        "Designed Ominity as an API-first, modular platform where capabilities could evolve independently while remaining part of a cohesive ecosystem. Built the core architecture, backend and frontend foundations, SDK packages, multilingual capabilities, commerce engine, automation workflows and integration framework. Introduced an execution and audit engine to trace business operations, enabling enterprise-grade debugging, transparency and compliance. Every client implementation continuously strengthened the platform through reusable capabilities instead of one-off customizations.",
+        "Designed Ominity as an API-first modular monolith: a Laravel core with plug-in modules that register their own triggers, actions and AI tools, exposed through REST (HAL+JSON), GraphQL and SDKs for TypeScript, PHP, Laravel and Next.js. Built a CMS with blueprints, custom content types, localization and versioning with drafts and restore; a commerce engine covering products, orders, channels, subscriptions, bookings and UBL invoicing with Peppol delivery; a document template system with PDF rendering; and Liquid-based email templating. Added a durable workflow engine with a visual editor, approval steps and sandboxed code steps, on top of an execution and audit engine with idempotency, an outbox and full traces. A central Platform API handles licensing, instance provisioning and an AI gateway that powers the built-in assistant, while an MCP server lets AI agents work with CMS, commerce, documents, workflows and more. Every client implementation feeds reusable modules back into the platform instead of one-off customizations.",
 
     outcome:
-        "A production-ready platform powering multiple client implementations while providing a scalable foundation for digital commerce, business automation and operational software.",
+        "A production platform that runs as a dedicated installation per client and covers CMS, commerce, CRM, PIM, documents and automation, extended through 17 core modules and integrations such as Mollie, Picqer, Channable, Trustpilot and Yuki, and ready for AI agents through its own MCP server.",
 
     capabilities: [
       "Product strategy",
       "Platform architecture",
-      "Modular architecture",
-      "API-first design",
-      "Enterprise software",
+      "Modular monolith",
+      "API-first & headless design",
+      "Module & plugin system",
       "SDK development",
-      "Developer experience",
-      "Integration framework",
-      "Third-party integrations",
+      "Headless CMS",
+      "Commerce & PIM",
+      "E-invoicing (UBL & Peppol)",
+      "Document generation",
+      "Workflow engine",
       "Execution & audit engine",
-      "Commerce engine",
-      "Workflow automation",
-      "Business process automation",
+      "AI assistant & MCP server",
       "Multi-language architecture",
-      "Backend engineering",
-      "Frontend engineering",
+      "Third-party integrations",
+      "Instance provisioning & licensing",
       "Infrastructure & deployment",
     ],
 
-    image: {
-      src: "/img/works/ominity.jpg",
-      alt: "Ominity modular SaaS platform interface",
-      width: 1100,
-      height: 1400,
-    },
+    technologies: [
+      "PHP",
+      "Laravel",
+      "Vue.js",
+      "Inertia.js",
+      "TypeScript",
+      "PrimeVue",
+      "Tailwind CSS",
+      "Laravel Horizon",
+      "Laravel Reverb",
+      "Streaming",
+      "Laravel Octane",
+      "FrankenPHP",
+      "MySQL",
+      "Redis",
+      "MinIO / S3",
+      "GraphQL",
+      "Model Context Protocol",
+      "OpenAI",
+      "DeepL",
+      "TipTap",
+      "Vue Flow",
+      "Next.js",
+      "Capacitor",
+      "Cloudflare",
+    ],
+
+    images: [
+      {
+        src: "/img/works/ominity.jpg",
+        alt: "Ominity platform dashboard",
+        width: 1100,
+        height: 1400,
+      },
+    ],
 
     featured: true,
+    externalLink: "https://ominity.com",
   },
   {
     title: "Onetagger",
@@ -280,12 +313,34 @@ export const caseStudies: CaseStudy[] = [
       "Brand development",
     ],
 
-    image: {
-      src: "/img/works/onetagger.jpg",
-      alt: "Onetagger server-side tracking platform",
-      width: 1400,
-      height: 1050,
-    },
+    technologies: [
+      "Laravel",
+      "PHP",
+      "Redis",
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Kubernetes",
+      "Talos Linux",
+      "Proxmox",
+      "Terraform",
+      "Ansible",
+      "Flux",
+      "Cilium",
+      "HAProxy",
+      "Prometheus",
+      "Azure Pipelines",
+    ],
+
+    images: [
+      {
+        src: "/img/works/onetagger.jpg",
+        alt: "Onetagger server-side tracking platform",
+        width: 1400,
+        height: 1050,
+      },
+    ],
 
     featured: true,
     externalLink: "https://www.onetagger.com",
@@ -322,17 +377,38 @@ export const caseStudies: CaseStudy[] = [
       "Team leadership",
       "Delivery management",
       "Infrastructure",
+      "Server infrastructure design",
+      "Networking",
+      "Cybersecurity",
       "Operations",
       "Business development",
       "Brand development",
     ],
 
-    image: {
-      src: "/img/works/wizzou.jpg",
-      alt: "Wizzou company showcase",
-      width: 1100,
-      height: 1400,
-    },
+    technologies: [
+      "Next.js",
+      "React",
+      "Vue.js",
+      "TypeScript",
+      "Node.js",
+      "Laravel",
+      "PHP",
+      ".NET",
+      "Tailwind CSS",
+      "Kubernetes",
+      "Cisco",
+      "FortiGate",
+      "RIPE NCC (LIR)",
+    ],
+
+    images: [
+      {
+        src: "/img/works/wizzou.jpg",
+        alt: "Wizzou company showcase",
+        width: 1100,
+        height: 1400,
+      },
+    ],
 
     featured: true,
     externalLink: "https://www.wizzou.com",
@@ -371,15 +447,80 @@ export const caseStudies: CaseStudy[] = [
       "UX strategy",
     ],
 
-    image: {
-      src: "/img/works/saferoads.jpg",
-      alt: "SafeRoads digital platform",
-      width: 1400,
-      height: 1400,
-    },
+    technologies: [
+      "Ominity",
+      "Laravel",
+      "Livewire",
+      "PHP",
+      "Redis",
+      "TypeScript",
+      "SCSS",
+    ],
+
+    images: [
+      {
+        src: "/img/works/saferoads.jpg",
+        alt: "SafeRoads digital platform",
+        width: 1400,
+        height: 1400,
+      },
+    ],
 
     featured: true,
     externalLink: "https://www.saferoads.be",
+  },
+  {
+    title: "SD Worx",
+    shortTitle: "SD Worx",
+    category: "Enterprise Marketplace",
+
+    headline: "Co-founding a marketplace for employer services and partner benefits",
+
+    challenge:
+        "Give employers a single place to discover, order and manage services from SD Worx and its partner ecosystem, including benefit providers such as Monizze and Kadonation, while integrating securely with third parties and with the central SD Worx systems that hold employer data.",
+
+    responsibility:
+        "Founding developer and technical lead, software architecture, full-stack engineering and integration design.",
+
+    approach:
+        "Joined as one of the two founding developers and leads of the project. Helped make the core architectural decisions and set up the foundations the wider team built on. Modelled the business domain with Domain-Driven Design in .NET, built the Angular single-page application and designed secure connections to partner platforms. Retrieved employer information from the central SD Worx systems so orders and services were always tied to the right customer context, and implemented broadcasting and live event management so changes from SD Worx and partners were reflected across the marketplace as they happened.",
+
+    outcome:
+        "A marketplace platform where employers order and manage SD Worx and partner services through one connected experience, built on a domain-driven foundation that let the team keep adding partners and services without reworking the core.",
+
+    capabilities: [
+      "Founding engineer",
+      "Technical leadership",
+      "Agile delivery (Scrum)",
+      "Software architecture",
+      "Domain-Driven Design",
+      "Marketplace platform",
+      "Partner integrations",
+      "Secure third-party connections",
+      "Enterprise system integration",
+      "Event broadcasting",
+      "Live event management",
+      "Backend engineering",
+      "Frontend engineering",
+    ],
+
+    technologies: [
+      ".NET",
+      "C#",
+      "Entity Framework",
+      "REST API",
+      "Angular",
+      "TypeScript",
+      "MS SQL",
+      "Azure",
+      "Azure Functions",
+      "Event streaming",
+    ],
+
+    featured: false,
+
+    confidentialityNote:
+        "Delivered while consulting for SD Worx. Implementation details are intentionally kept at a high level.",
   },
   {
     title: "Dematic",
@@ -413,6 +554,13 @@ export const caseStudies: CaseStudy[] = [
       "Real-time systems",
       "System integration",
       "Testing & validation",
+    ],
+
+    technologies: [
+      "Python",
+      "Node.js",
+      "VNC",
+      "LiDAR",
     ],
 
     featured: false,
@@ -452,6 +600,20 @@ export const caseStudies: CaseStudy[] = [
       "DDoS mitigation",
       "Production operations",
     ],
+
+    technologies: [
+      "Dell EMC",
+      "Cisco",
+      "Proxmox",
+      "Kubernetes",
+      "Talos Linux",
+      "Cilium",
+      "HAProxy",
+      "Terraform",
+      "Ansible",
+      "Prometheus",
+      "Zabbix",
+    ],
     featured: false,
   },
   {
@@ -482,7 +644,70 @@ export const caseStudies: CaseStudy[] = [
       "Financial workflows",
     ],
 
+    technologies: [
+      "Laravel",
+      "PHP",
+      "Vue.js",
+      "Inertia.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Yuki",
+      "HostBill",
+      "Peppol",
+    ],
+
     featured: false,
+  },
+  {
+    title: "Immo Bigsand",
+    shortTitle: "Immo Bigsand",
+    category: "Real Estate Integration",
+    headline: "Keeping a real estate website in sync with the agency's property software",
+
+    challenge:
+        "Immo Bigsand manages its listings in Zabun, a real estate CRM, and needed every property on its new WordPress website to stay accurate without manual updates. The sync had to cope with large photo sets and the limits of regular WordPress hosting, where long-running PHP processes get stopped, background tasks are unreliable and server load matters.",
+
+    responsibility:
+        "Solution design, custom WordPress plugin development and website delivery through Wizzou.",
+
+    approach:
+        "Built a custom WordPress plugin that imports properties from the Zabun API as a dedicated property post type, with taxonomies for type, city, transaction, energy, flooding, town planning and other regulatory data, and shortcodes to show listings and property details on the site. Designed the sync as an asynchronous engine that works in small time-boxed slices: progress is stored after every property, so a run resumes where it stopped, even after a timeout or a crash. Each slice starts the next one in the background, with WP-Cron as a watchdog, and a token-based lock keeps a single run active. Incremental runs skip properties that did not change in Zabun, photos download in parallel, and the engine slows down when server load is high or the API rate-limits. Properties that are no longer public in Zabun are kept on the site as offline records instead of being lost. Editors can exclude single properties from the sync, items in the trash are respected, and every run is logged with progress, errors and the option to cancel.",
+
+    outcome:
+        "A website that always shows the agency's current portfolio, kept up to date by a sync that recovers from failures on its own, while past listings remain available as offline records.",
+
+    capabilities: [
+      "Solution design",
+      "WordPress plugin development",
+      "API integration",
+      "Data synchronization",
+      "Background processing",
+      "Fault-tolerant job design",
+      "Content modelling",
+      "Performance optimization",
+      "Website delivery",
+    ],
+
+    technologies: [
+      "WordPress",
+      "PHP",
+      "Zabun API",
+      "WP-Cron",
+      "MySQL",
+      "SCSS",
+    ],
+
+    images: [
+      {
+        src: "/img/works/immobigsand.jpg",
+        alt: "Immo Bigsand real estate website",
+        width: 2100,
+        height: 1575,
+      },
+    ],
+
+    featured: false,
+    externalLink: "https://immobigsand.be",
   },
   {
     title: "Delhaize",
@@ -503,6 +728,12 @@ export const caseStudies: CaseStudy[] = [
       "Data quality",
       "Platform configuration",
       "Marketing-tech alignment",
+    ],
+    technologies: [
+      "Onetagger",
+      "Google Tag Manager",
+      "Google Analytics 4",
+      "Google Ads",
     ],
     featured: false,
     confidentialityNote: "Delivered through an Onetagger implementation. Details are intentionally kept high-level.",

@@ -546,6 +546,8 @@ html {
 }
 
 .positioning-work-support-card__trigger {
+  display: flex;
+  flex: 1 1 auto;
   width: 100%;
   padding: 0;
   border: 0;
@@ -573,6 +575,7 @@ html {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  padding-bottom: 3rem;
 }
 
 .positioning-work-support-card__details {
@@ -607,13 +610,14 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 1.6rem 2rem;
-  margin-top: 3rem;
+  margin-top: auto;
   padding-top: 2.6rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .positioning-work-support-card__open {
   display: inline-flex;
+  cursor: pointer;
   align-items: center;
   gap: 0.8rem;
   margin: 0;
@@ -627,28 +631,36 @@ html {
   transition: color var(--_animspeed-medium) ease;
 }
 
-.positioning-work-card__open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 1.95rem;
-  line-height: 1;
-  text-decoration: none;
-  transition: color var(--_animspeed-medium) ease;
-}
-
-.positioning-work-card__open:hover,
-.positioning-work-card__open:focus-visible,
 .positioning-work-support-card__trigger:hover .positioning-work-support-card__headline,
 .positioning-work-support-card__trigger:focus-visible .positioning-work-support-card__headline,
 .positioning-work-support-card__open:hover,
-.positioning-work-support-card__open:focus-visible {
+.positioning-work-support-card__open:focus-visible,
+.positioning-work-support-card:hover .positioning-work-support-card__open {
   color: #ffffff;
+}
+
+.positioning-work-support-card__site {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 1.95rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: color var(--_animspeed-medium) ease;
+}
+
+.positioning-work-support-card__site:hover,
+.positioning-work-support-card__site:focus-visible {
+  color: #ffffff;
+}
+
+/* Clipped icon box for the theme's slide-right-up arrow animation (runs on hover of the link itself) */
+.positioning-work-support-card__site i,
+.positioning-work-support-card__open i {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
 }
 
 body.positioning-case-dialog-open {
@@ -660,6 +672,73 @@ body.positioning-case-dialog-open {
   inset: 0;
   z-index: 1200;
   background: rgba(0, 0, 0, 0.96);
+}
+
+/* Open: backdrop fades in while the panel zooms up from slightly smaller.
+   Close: quicker, accelerating zoom-out + fade (duration mirrored in CaseStudyDialog CLOSE_ANIMATION_MS). */
+.positioning-case-dialog {
+  animation: positioningCaseBackdropIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.positioning-case-dialog__panel {
+  transform-origin: 50% 40vh;
+  animation: positioningCasePanelIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.positioning-case-dialog.is-closing {
+  pointer-events: none;
+  animation: positioningCaseBackdropOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.positioning-case-dialog.is-closing .positioning-case-dialog__panel {
+  animation: positioningCasePanelOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes positioningCaseBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes positioningCaseBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes positioningCasePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(2.4rem) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes positioningCasePanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1.2rem) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .positioning-case-dialog__panel,
+  .positioning-case-dialog.is-closing .positioning-case-dialog__panel {
+    animation-name: none;
+  }
 }
 
 .positioning-case-dialog__viewport {
@@ -780,20 +859,280 @@ body.positioning-case-dialog-open {
   line-height: 1.58;
 }
 
-.positioning-case-dialog__media {
+/* Case visuals (card crossfade + dialog slider) */
+.positioning-case-media {
+  position: relative;
+  min-width: 0;
+}
+
+.positioning-case-media__swiper {
+  width: 100%;
+}
+
+.positioning-case-media__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.positioning-case-media--card,
+.positioning-case-media--card .positioning-case-media__swiper,
+.positioning-case-media--card .swiper-slide {
+  height: 100%;
+}
+
+.positioning-case-media--card .swiper-slide {
+  background: var(--positioning-surface);
+}
+
+.positioning-case-media--card .positioning-case-media__dots {
+  position: absolute;
+  bottom: 2.4rem;
+  left: 50%;
+  z-index: 2;
+  padding: 0.9rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.positioning-case-media__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.positioning-case-media__dots > * {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  transition:
+    width var(--_animspeed-medium) ease,
+    background-color var(--_animspeed-medium) ease;
+}
+
+.positioning-case-media__dots > .is-active {
+  width: 2.4rem;
+  background: #ffffff;
+}
+
+.positioning-case-media__dots > button {
+  cursor: pointer;
+}
+
+.positioning-case-media--dialog {
   margin-top: 6.4rem;
+}
+
+.positioning-case-media--dialog .positioning-case-media__swiper,
+.positioning-case-media--dialog > .positioning-case-media__image {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 3.2rem;
   background: #060606;
 }
 
-.positioning-case-dialog__image {
-  display: block;
-  width: 100%;
+.positioning-case-media--dialog .positioning-case-media__image {
   height: auto;
-  max-height: 56rem;
-  object-fit: cover;
+  aspect-ratio: 16 / 10;
+  max-height: 64rem;
+}
+
+.positioning-case-media__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  margin-top: 2.4rem;
+}
+
+.positioning-case-media__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  padding: 0;
+  border: 1px solid var(--positioning-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--t-bright);
+  font-size: 2rem;
+  transition:
+    background-color var(--_animspeed-medium) ease,
+    border-color var(--_animspeed-medium) ease,
+    color var(--_animspeed-medium) ease,
+    opacity var(--_animspeed-medium) ease;
+}
+
+.positioning-case-media__arrow:hover:not(:disabled),
+.positioning-case-media__arrow:focus-visible {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+
+.positioning-case-media__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Technology chips */
+.positioning-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.positioning-tech-list li {
+  padding: 0.7rem 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.positioning-tech-list__more {
+  color: rgba(255, 255, 255, 0.56) !important;
+}
+
+.positioning-case-dialog__tech {
+  margin-bottom: 4.8rem;
+}
+
+.positioning-tech-list--dialog {
+  margin-top: 2.4rem;
+}
+
+.positioning-tech-list--dialog li {
+  font-size: 1.7rem;
+}
+
+/* Featured card: the whole card is the click target, the blur only covers the visual */
+.positioning-work-card {
+  position: relative;
+}
+
+.positioning-work-card__media {
+  position: relative;
+}
+
+.positioning-work-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(8, 8, 8, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(1.4rem);
+  backdrop-filter: blur(1.4rem);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.positioning-work-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(24rem, 38%) minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.positioning-work-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 2.2rem 3.6rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(1.6rem) scale(0.94);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clipped icon box so the theme's slide-right-up animation (arrow exits top-right, re-enters bottom-left) works */
+.positioning-work-card__cta i {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  font-size: 2.4rem;
+}
+
+.positioning-work-card:hover .positioning-work-card__media::after,
+.positioning-work-card:has(.positioning-work-card__overlay:focus-visible) .positioning-work-card__media::after {
+  opacity: 1;
+}
+
+.positioning-work-card:hover .positioning-work-card__cta,
+.positioning-work-card__overlay:focus-visible .positioning-work-card__cta {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.positioning-work-card__overlay:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -0.6rem;
+}
+
+/* Stacked layout: visual sits on top, so center the pill over that band */
+@media (max-width: 991px) {
+  .positioning-work-card__overlay {
+    grid-template-columns: 1fr;
+    grid-template-rows: 30rem 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .positioning-work-card__overlay {
+    grid-template-rows: 24rem 1fr;
+  }
+}
+
+/* Touch devices: no hover, so keep the whole card tappable and show a persistent pill on the visual */
+@media (hover: none) {
+  .positioning-work-card__overlay {
+    place-items: start end;
+    padding: 2rem;
+  }
+
+  .positioning-work-card__cta {
+    padding: 1.4rem 2.2rem;
+    font-size: 1.7rem;
+    opacity: 1;
+    transform: none;
+  }
+
+  .positioning-work-card__cta i {
+    font-size: 1.8rem;
+  }
 }
 
 .positioning-case-dialog__grid {
@@ -1081,6 +1420,7 @@ body.positioning-case-dialog-open {
   }
 
   .positioning-work-support-card__open,
+  .positioning-work-support-card__site,
   .positioning-case-dialog__close,
   .positioning-case-dialog__nav-button {
     font-size: 1.65rem;
@@ -1125,7 +1465,7 @@ body.positioning-case-dialog-open {
     font-size: 1.8rem;
   }
 
-  .positioning-case-dialog__media,
+  .positioning-case-media--dialog,
   .positioning-case-dialog__grid {
     margin-top: 4rem;
   }

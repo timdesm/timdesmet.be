@@ -4,7 +4,7 @@ import StackCards from "@/components/animation/StackCards";
 import CaseStudyDialog from "@/components/home/CaseStudyDialog";
 import SectionShell from "@/components/home/SectionShell";
 import { caseStudies, type CaseStudy } from "@/data/homepage";
-import Image from "next/image";
+import CaseMediaSlider from "@/components/home/CaseMediaSlider";
 import React from "react";
 
 function WorkStackCard({
@@ -17,13 +17,11 @@ function WorkStackCard({
   return (
     <article className="positioning-work-card">
       <div className="positioning-work-card__media">
-        {study.image ? (
-          <Image
-            src={study.image.src}
-            alt={study.image.alt}
-            width={study.image.width}
-            height={study.image.height}
-            className="positioning-work-card__image"
+        {study.images && study.images.length > 0 ? (
+          <CaseMediaSlider
+            images={study.images}
+            variant="card"
+            sizes="(max-width: 991px) 100vw, 40vw"
           />
         ) : (
           <div className="positioning-work-card__placeholder">
@@ -54,20 +52,20 @@ function WorkStackCard({
             <dd>{study.outcome}</dd>
           </div>
         </dl>
-
-        <div className="positioning-work-card__footer">
-          {study.confidentialityNote ? (
-            <p className="positioning-case__note">{study.confidentialityNote}</p>
-          ) : null}
-
-          <div className="positioning-work-card__actions">
-            <button type="button" className="positioning-work-card__open" onClick={onOpen}>
-              View full case
-              <i className="ph ph-arrow-up-right" />
-            </button>
-          </div>
-        </div>
       </div>
+
+      <button
+        type="button"
+        className="positioning-work-card__overlay"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        aria-label={`View the full case study for ${study.title}`}
+      >
+        <span className="positioning-work-card__cta slide-right-up">
+          View full case
+          <i className="ph ph-arrow-up-right" />
+        </span>
+      </button>
     </article>
   );
 }
@@ -110,14 +108,19 @@ function SupportingCaseCard({
       </button>
 
       <div className="positioning-work-support-card__footer">
-        <button type="button" className="positioning-work-support-card__open" onClick={onOpen}>
+        <button type="button" className="positioning-work-support-card__open slide-right-up" onClick={onOpen}>
           View full case
           <i className="ph ph-arrow-up-right" />
         </button>
 
         {study.externalLink ? (
-          <a href={study.externalLink} target="_blank" rel="noreferrer" className="positioning-link">
-            Visit related site
+          <a
+            href={study.externalLink}
+            target="_blank"
+            rel="noreferrer"
+            className="positioning-work-support-card__site slide-right-up"
+          >
+            Visit site
             <i className="ph ph-arrow-up-right" />
           </a>
         ) : null}
